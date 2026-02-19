@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyHub — Master Any Subject</title>
+
+  <!-- Google Fonts: Fraunces (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-mark">◈</span>
+        <span class="logo-text">StudyHub</span>
+      </div>
+      <p class="tagline">Flashcards &amp; Quizzes for Serious Students</p>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       MAIN APP — three views, one visible at a time
+  ══════════════════════════════════════════ -->
+  <main id="app">
+
+    <!-- ── VIEW 1: Subject selection hub ─────────────────────────────── -->
+    <section id="view-home" class="view active">
+      <div class="container">
+        <h1 class="hero-heading">What are you<br/><em>studying today?</em></h1>
+        <p class="hero-sub">Pick a subject to begin flashcards or a quiz.</p>
+
+        <!-- Subject cards injected here by JS -->
+        <div id="subject-grid" class="subject-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── VIEW 2: Flashcard mode ─────────────────────────────────────── -->
+    <section id="view-flashcards" class="view">
+      <div class="container">
+        <div class="mode-header">
+          <button class="btn-back" id="fc-back-btn">← Back</button>
+          <div class="mode-meta">
+            <span id="fc-subject-name" class="mode-subject"></span>
+            <span class="mode-badge">Flashcards</span>
+          </div>
+          <span id="fc-progress" class="progress-label">1 / 6</span>
+        </div>
+
+        <!-- Flip card wrapper -->
+        <div class="scene" id="fc-scene" aria-label="Flashcard — click to flip">
+          <div class="card" id="fc-card">
+            <div class="card-face card-front">
+              <p class="face-label">Question</p>
+              <p id="fc-front-text" class="card-text"></p>
+              <p class="flip-hint">tap to reveal ↓</p>
+            </div>
+            <div class="card-face card-back">
+              <p class="face-label">Answer</p>
+              <p id="fc-back-text" class="card-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation controls -->
+        <div class="fc-controls">
+          <button class="btn btn-outline" id="fc-prev-btn">← Prev</button>
+          <div class="dot-row" id="fc-dots"></div>
+          <button class="btn btn-primary" id="fc-next-btn">Next →</button>
+        </div>
+
+        <!-- Completion banner (hidden until all cards seen) -->
+        <div id="fc-complete" class="complete-banner hidden">
+          <span>🎉 All cards reviewed!</span>
+          <button class="btn btn-ghost" id="fc-restart-btn">Restart</button>
+          <button class="btn btn-primary" id="fc-quiz-btn">Take Quiz →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── VIEW 3: Quiz mode ──────────────────────────────────────────── -->
+    <section id="view-quiz" class="view">
+      <div class="container">
+        <div class="mode-header">
+          <button class="btn-back" id="quiz-back-btn">← Back</button>
+          <div class="mode-meta">
+            <span id="quiz-subject-name" class="mode-subject"></span>
+            <span class="mode-badge">Quiz</span>
+          </div>
+          <span id="quiz-progress" class="progress-label">Q 1 / 5</span>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-bar"></div>
+        </div>
+
+        <!-- Question block -->
+        <div class="question-card" id="quiz-question-card">
+          <p id="quiz-question-text" class="question-text"></p>
+          <div id="quiz-options" class="options-grid"></div>
+
+          <!-- Explanation panel — revealed after answering -->
+          <div id="quiz-explanation" class="explanation hidden">
+            <p class="explanation-label">Explanation</p>
+            <p id="quiz-explanation-text"></p>
+          </div>
+
+          <button class="btn btn-primary btn-full" id="quiz-next-btn" disabled>
+            Next Question →
+          </button>
+        </div>
+
+        <!-- Score screen -->
+        <div id="quiz-score-screen" class="score-screen hidden">
+          <div class="score-circle">
+            <span id="quiz-score-num" class="score-num"></span>
+            <span class="score-denom" id="quiz-score-denom"></span>
+          </div>
+          <h2 class="score-heading" id="quiz-score-heading"></h2>
+          <p class="score-sub" id="quiz-score-sub"></p>
+          <div class="score-actions">
+            <button class="btn btn-outline" id="quiz-retry-btn">Retry Quiz</button>
+            <button class="btn btn-primary" id="quiz-home-btn">Back to Subjects</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       MODALS — Subject action chooser
+  ══════════════════════════════════════════ -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="modal-close" id="modal-close-btn" aria-label="Close">✕</button>
+      <p id="modal-subject-icon" class="modal-icon"></p>
+      <h2 id="modal-subject-name" class="modal-title"></h2>
+      <p class="modal-body">How do you want to study?</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline btn-xl" id="modal-flashcard-btn">
+          <span class="btn-icon">🃏</span> Flashcards
+        </button>
+        <button class="btn btn-primary btn-xl" id="modal-quiz-btn">
+          <span class="btn-icon">📝</span> Take Quiz
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
